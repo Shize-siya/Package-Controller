@@ -1,0 +1,2412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>菜鸟驿站包裹管理系统</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- 主容器 -->
+  <div class="main-container">
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>菜鸟驿站</h1>
+      </div>
+      <!-- 导航菜单 -->
+      <div class="nav-container">
+        <ul class="nav-menu">
+          <li class="nav-item active" data-target="statistics">
+            <span class="nav-icon">📊</span>
+            <span class="nav-text">数据分析</span>
+          </li>
+          <li class="nav-item" data-target="add-package">
+            <span class="nav-icon">➕</span>
+            <span class="nav-text">添加包裹</span>
+          </li>
+          <li class="nav-item" data-target="packages">
+            <span class="nav-icon">📦</span>
+            <span class="nav-text">包裹管理</span>
+          </li>
+          <li class="nav-item" data-target="ai-assistant">
+            <span class="nav-icon">🤖</span>
+            <span class="nav-text">AI助手</span>
+          </li>
+        </ul>
+      </div>
+    </aside>
+    
+    <!-- 主要内容区域 -->
+    <div class="content">
+      <!-- 头部 -->
+      <header class="header">
+        <h2>菜鸟驿站包裹管理系统</h2>
+        <div class="user-info">
+          <span id="current-user">用户名</span>
+          <button id="logout-btn">退出登录</button>
+        </div>
+      </header>
+      
+      <!-- 内容区域 -->
+      <div class="package-content">
+        <!-- 数据分析内容 -->
+        <div id="statistics" class="tab-content active">
+          <div class="stats-cards">
+            <div class="stat-card">
+              <h3>今日包裹</h3>
+              <div class="number">0</div>
+              <div class="desc">今日新增包裹数量</div>
+            </div>
+            <div class="stat-card">
+              <h3>待取包裹</h3>
+              <div class="number">0</div>
+              <div class="desc">等待领取的包裹</div>
+            </div>
+            <div class="stat-card">
+              <h3>已取包裹</h3>
+              <div class="number">0</div>
+              <div class="desc">已成功领取的包裹</div>
+            </div>
+            <div class="stat-card">
+              <h3>异常包裹</h3>
+              <div class="number">0</div>
+              <div class="desc">需要处理的异常包裹</div>
+            </div>
+          </div>
+          
+          <!-- 图表网格容器 -->
+          <div class="charts-grid">
+            <div class="chart-container">
+              <h3>包裹趋势图</h3>
+              <canvas id="packageChart"></canvas>
+            </div>
+            
+            <div class="chart-container">
+              <h3>每日包裹统计</h3>
+              <canvas id="dailyChart"></canvas>
+            </div>
+            
+            <div class="chart-container">
+              <h3>快递公司分布</h3>
+              <canvas id="courierChart"></canvas>
+            </div>
+            
+            <div class="chart-container">
+              <h3>用户包裹数量统计</h3>
+              <canvas id="userPackagesChart"></canvas>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 添加包裹内容 -->
+        <div id="add-package" class="tab-content">
+          <div class="table-container">
+            <h3>添加包裹</h3>
+            <div style="padding: 20px;">
+              <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 500;">包裹号</label>
+                <input type="text" id="new-package-number" placeholder="请输入包裹号" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+              </div>
+              <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 500;">收件人</label>
+                <input type="text" id="new-recipient-name" placeholder="请输入收件人姓名" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+              </div>
+              <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 500;">手机号</label>
+                <input type="tel" id="new-recipient-phone" placeholder="请输入收件人手机号" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+              </div>
+              <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 500;">快递公司</label>
+                <select id="new-courier" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                  <option value="顺丰速运">顺丰速运</option>
+                  <option value="申通快递">申通快递</option>
+                  <option value="圆通速递">圆通速递</option>
+                  <option value="韵达快递">韵达快递</option>
+                  <option value="中通快递">中通快递</option>
+                  <option value="京东物流">京东物流</option>
+                  <option value="极兔速递">极兔速递</option>
+                  <option value="其他">其他</option>
+                </select>
+              </div>
+              <button id="submit-package-btn" style="padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">提交</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 包裹管理内容 -->
+        <div id="packages" class="tab-content">
+          <div class="search-filter">
+            <input type="text" id="combined-search" placeholder="搜索包裹号/收件人/手机号">
+            <select id="status-filter">
+              <option value="all">全部状态</option>
+              <option value="arrived">待取件</option>
+              <option value="picked">已取件</option>
+              <option value="returned">已退回</option>
+            </select>
+            <button id="query-btn">查询包裹</button>
+            <button id="add-package-btn">添加包裹</button>
+          </div>
+          
+          <div class="table-container">
+            <table class="package-table">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="tracking_number">包裹号<span class="sort-icon"></span></th>
+                  <th class="sortable" data-sort="recipient_name">收件人<span class="sort-icon"></span></th>
+                  <th class="sortable" data-sort="recipient_phone">联系电话<span class="sort-icon"></span></th>
+                  <th class="sortable" data-sort="courier">快递公司<span class="sort-icon"></span></th>
+                  <th class="sortable" data-sort="arrival_time">到达时间<span class="sort-icon"></span></th>
+                  <th class="sortable" data-sort="outbound_time">出库时间<span class="sort-icon"></span></th>
+                  <th class="sortable" data-sort="status">状态<span class="sort-icon"></span></th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="packages-list">
+                <!-- 动态加载包裹数据 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- 数据统计内容 - 保留以兼容原有代码，但在UI中不再直接展示 -->
+        <div id="dashboard" class="tab-content">
+          <!-- 仪表盘内容 - 保留但不再使用 -->
+        </div>
+        
+        <!-- AI助手内容 -->
+        <div id="ai-assistant" class="tab-content">
+          <div class="table-container">
+            <h3>智能包裹管理助手</h3>
+            <div style="padding: 20px;">
+              <div class="ai-chat-container">
+                <div id="ai-chat-messages" class="ai-chat-messages">
+                  <div class="ai-message">
+                    <div class="message-content">
+                      <p>你好！我是智能包裹管理助手，有什么可以帮你的吗？</p>
+                      <p>你可以问我关于包裹管理的问题，比如：</p>
+                      <ul>
+                        <li>如何查询包裹状态？</li>
+                        <li>如何添加新包裹？</li>
+                        <li>包裹数据如何分析？</li>
+                        <li>包裹处理的最佳实践是什么？</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+                <div class="ai-chat-input">
+                  <input type="text" id="ai-message-input" placeholder="请输入你的问题..." style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px 0 0 4px;">
+                  <button id="ai-send-btn" style="padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 0 4px 4px 0; cursor: pointer;">发送</button>
+                </div>
+              </div>
+              
+              <div class="ai-features" style="margin-top: 30px;">
+                <h4>AI功能</h4>
+                <div class="feature-grid">
+                  <div class="feature-card">
+                    <h5>包裹查询</h5>
+                    <p>快速查询包裹状态和位置</p>
+                  </div>
+                  <div class="feature-card">
+                    <h5>数据分析</h5>
+                    <p>分析包裹数据和趋势</p>
+                  </div>
+                  <div class="feature-card">
+                    <h5>状态预测</h5>
+                    <p>预测包裹处理状态</p>
+                  </div>
+                  <div class="feature-card">
+                    <h5>操作指导</h5>
+                    <p>提供包裹处理最佳实践</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 通知容器 -->
+  <div id="notification" style="
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 20px;
+    border-radius: 5px;
+    color: white;
+    font-size: 14px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: all 0.3s;
+  ">通知内容</div>
+
+  <script>
+    // 全局配置 - 根据routes.js中的服务端口更新
+    const API_BASE_URL = 'http://localhost:3005/api';
+    window.API_BASE_URL = API_BASE_URL;
+    
+    // 检查登录状态
+    function checkLoginStatus() {
+      const token = localStorage.getItem('token') || localStorage.getItem('userToken');
+      let userInfo = localStorage.getItem('userInfo');
+      let userRole = 'user'; // 默认普通用户
+      
+      // 兼容多种localStorage存储方式
+      if (userInfo) {
+        try {
+          const user = JSON.parse(userInfo);
+          userRole = user.role || userRole;
+          document.getElementById('current-user').textContent = user.username || '访客';
+        } catch (e) {
+          document.getElementById('current-user').textContent = '访客';
+        }
+      } else {
+        // 从单独的userRole存储中获取
+        const storedRole = localStorage.getItem('userRole');
+        if (storedRole) {
+          userRole = storedRole;
+        }
+        document.getElementById('current-user').textContent = '访客';
+      }
+      
+      // 如果有token或isLoggedIn标记，则认为已登录
+      const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true' || !!token;
+      
+      // 只有管理员需要强制登录，普通用户可以直接访问
+      if (userRole === 'admin' && !isLoggedIn) {
+        // 如果是管理员角色但未登录，重定向到登录页面
+        window.location.href = 'login.html';
+        return false;
+      }
+      
+      return true;
+    }
+    
+    // 登出功能
+    function setupLogout() {
+      const logoutBtn = document.getElementById('logout-btn');
+      logoutBtn.addEventListener('click', () => {
+        // 清除本地存储中的所有登录相关信息
+        localStorage.removeItem('token');
+        localStorage.removeItem('userToken');
+        localStorage.removeItem('userInfo');
+        localStorage.removeItem('userRole');
+        localStorage.removeItem('isLoggedIn');
+        
+        // 重定向到登录页面
+        window.location.href = 'login.html';
+      });
+    }
+    
+    // 导航菜单切换和用户权限控制
+    function setupNavigation() {
+      const navItems = document.querySelectorAll('.nav-item');
+      const tabContents = document.querySelectorAll('.tab-content');
+      const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+      const userRole = userInfo.role || 'user';
+      
+      // 普通用户权限控制
+      if (userRole !== 'admin') {
+        // 隐藏添加包裹的导航项
+        const addPackageNav = document.querySelector('.nav-item[data-target="add-package"]');
+        if (addPackageNav) {
+          addPackageNav.style.display = 'none';
+        }
+        
+        // 隐藏数据分析的导航项
+        const dataAnalysisNav = document.querySelector('.nav-item[data-target="statistics"]');
+        if (dataAnalysisNav) {
+          dataAnalysisNav.style.display = 'none';
+        }
+        
+        // 隐藏添加包裹的按钮
+        const addPackageBtn = document.getElementById('add-package-btn');
+        if (addPackageBtn) {
+          addPackageBtn.style.display = 'none';
+        }
+        
+        // 隐藏数据分析相关内容
+        const statsCards = document.querySelector('.stats-cards');
+        const chartsGrid = document.querySelector('.charts-grid');
+        const statisticsTab = document.getElementById('statistics');
+        if (statsCards) {
+          statsCards.style.display = 'none';
+        }
+        if (chartsGrid) {
+          chartsGrid.style.display = 'none';
+        }
+        if (statisticsTab) {
+          statisticsTab.style.display = 'none';
+        }
+      }
+      
+      navItems.forEach(item => {
+        item.addEventListener('click', () => {
+          // 移除所有活动状态
+          navItems.forEach(i => i.classList.remove('active'));
+          tabContents.forEach(tab => tab.classList.remove('active'));
+          
+          // 添加当前活动状态
+          item.classList.add('active');
+          const targetId = item.getAttribute('data-target');
+          document.getElementById(targetId).classList.add('active');
+        });
+      });
+    }
+    
+    // 获取统计数据
+    async function fetchStatistics() {
+      try {
+        // 检查角色，确保不会调用受限API - 检查多种可能的存储方式
+        let userRole = 'user';
+        
+        // 检查方式1: 从userInfo对象中获取
+        const userInfoStr = localStorage.getItem('userInfo');
+        if (userInfoStr) {
+          try {
+            const parsedInfo = JSON.parse(userInfoStr);
+            userRole = parsedInfo.role || userRole;
+          } catch (e) {
+            console.log('解析userInfo失败');
+          }
+        }
+        
+        // 检查方式2: 直接获取userRole键
+        const directRole = localStorage.getItem('userRole');
+        if (directRole) {
+          userRole = directRole;
+        }
+        
+        // 检查方式3: 从token中推断（如果可能）
+        const token = localStorage.getItem('token') || localStorage.getItem('userToken');
+        if (token && token.includes('admin')) {
+          userRole = 'admin';
+        }
+        
+        console.log('当前用户角色:', userRole);
+        
+        if (userRole !== 'admin') {
+          console.log('权限检查失败：非管理员角色，不访问统计数据');
+          return null;
+        }
+        
+        console.log('角色验证通过，准备调用统计数据API');
+        const response = await fetch(`${API_BASE_URL}/statistics?role=admin`, {
+          headers: {
+            'Authorization': `Bearer ${token || ''}`
+          }
+        });
+        if (!response.ok) {
+          if (response.status === 403) {
+            console.log('权限不足，无法访问统计数据');
+            return null;
+          }
+          throw new Error('获取统计数据失败');
+        }
+        const data = await response.json();
+        
+        // 更新统计卡片数据
+        document.querySelectorAll('.stat-card')[0].querySelector('.number').textContent = data.today || 0;
+        document.querySelectorAll('.stat-card')[1].querySelector('.number').textContent = data.pending || 0;
+        document.querySelectorAll('.stat-card')[2].querySelector('.number').textContent = data.completed || 0;
+        document.querySelectorAll('.stat-card')[3].querySelector('.number').textContent = data.exception || 0;
+        
+        return data;
+      } catch (error) {
+        console.error('获取统计数据错误:', error);
+        // 不显示通知，避免普通用户看到错误信息
+        return null;
+      }
+    }
+
+    // 显示通知
+    function showNotification(message, type = 'success') {
+      const notification = document.getElementById('notification');
+      notification.textContent = message;
+      
+      // 设置通知颜色
+      if (type === 'success') {
+        notification.style.backgroundColor = '#28a745';
+      } else if (type === 'error') {
+        notification.style.backgroundColor = '#dc3545';
+      } else if (type === 'info') {
+        notification.style.backgroundColor = '#17a2b8';
+      }
+      
+      // 显示通知
+      setTimeout(() => {
+        notification.style.opacity = '1';
+        notification.style.transform = 'translateX(0)';
+      }, 100);
+      
+      // 3秒后隐藏
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.transform = 'translateX(100%)';
+      }, 3000);
+    }
+    
+    // 保存图表实例的引用，用于后续更新
+    let packageChartInstance = null;
+    let dailyChartInstance = null;
+    let courierChartInstance = null;
+    let userPackagesChartInstance = null;
+    
+    // 获取趋势数据并初始化图表
+    async function initDashboardCharts() {
+      try {
+        // 检查角色，确保不会调用受限API - 检查多种可能的存储方式
+        let userRole = 'user';
+        
+        // 检查方式1: 从userInfo对象中获取
+        const userInfoStr = localStorage.getItem('userInfo');
+        if (userInfoStr) {
+          try {
+            const parsedInfo = JSON.parse(userInfoStr);
+            userRole = parsedInfo.role || userRole;
+          } catch (e) {
+            console.log('解析userInfo失败');
+          }
+        }
+        
+        // 检查方式2: 直接获取userRole键
+        const directRole = localStorage.getItem('userRole');
+        if (directRole) {
+          userRole = directRole;
+        }
+        
+        // 检查方式3: 从token中推断（如果可能）
+        const token = localStorage.getItem('token') || localStorage.getItem('userToken');
+        if (token && token.includes('admin')) {
+          userRole = 'admin';
+        }
+        
+        console.log('当前用户角色:', userRole);
+        
+        if (userRole !== 'admin') {
+          console.log('权限检查失败：非管理员角色，不初始化图表');
+          return;
+        }
+        
+        console.log('角色验证通过，准备调用趋势数据API');
+        // 获取趋势数据
+        const trendResponse = await fetch(`${API_BASE_URL}/trends?role=admin`, {
+          headers: {
+            'Authorization': `Bearer ${token || ''}`
+          }
+        });
+        if (!trendResponse.ok) {
+          if (trendResponse.status === 403) {
+            console.log('权限不足，无法获取趋势数据');
+            return;
+          }
+          throw new Error('获取趋势数据失败');
+        }
+        const trendData = await trendResponse.json();
+        
+        // 获取快递公司分布数据
+        const typesResponse = await fetch(`${API_BASE_URL}/statistics/types?role=admin`, {
+          headers: {
+            'Authorization': `Bearer ${token || ''}`
+          }
+        });
+        if (!typesResponse.ok) {
+          if (typesResponse.status === 403) {
+            console.log('权限不足，无法获取快递公司分布数据');
+            return;
+          }
+          throw new Error('获取快递公司分布数据失败');
+        }
+        const courierData = await typesResponse.json();
+        
+        // 初始化包裹趋势图
+        const packageCtx = document.getElementById('packageChart').getContext('2d');
+        // 如果图表实例已存在，先销毁
+        if (packageChartInstance) {
+          packageChartInstance.destroy();
+        }
+        // 创建新图表并保存实例
+        // 使用真实数据库数据
+        const labels = trendData.labels || ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+        const totalData = trendData.data || [0, 0, 0, 0, 0, 0, 0];
+        // 从API返回的数据中提取已领取和已退回的数量
+        // 注意：这里假设trendData包含picked和returned字段，根据后端返回结构调整
+        const pickedData = trendData.picked || Array(labels.length).fill(0);
+        const returnedData = trendData.returned || Array(labels.length).fill(0);
+        
+        packageChartInstance = new Chart(packageCtx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: '总包裹数量',
+                data: totalData,
+                borderColor: '#28a745',
+                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                tension: 0.4,
+                borderWidth: 3,
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                pointBackgroundColor: '#28a745',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2
+              },
+              {
+                label: '已领取',
+                data: pickedData,
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                tension: 0.4,
+                borderWidth: 3,
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                pointBackgroundColor: '#007bff',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2
+              },
+              {
+                label: '已退回',
+                data: returnedData,
+                borderColor: '#dc3545',
+                backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                tension: 0.4,
+                borderWidth: 3,
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                pointBackgroundColor: '#dc3545',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+              duration: 2000,
+              easing: 'easeOutQuart'
+            },
+            hover: {
+              mode: 'index',
+              intersect: false
+              // 确保没有动画相关配置
+            },
+            plugins: {
+              tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                titleColor: '#fff',
+                bodyColor: '#fff',
+                padding: 12,
+                cornerRadius: 8,
+                displayColors: true
+                // 确保没有动画相关配置
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  precision: 0
+                },
+                grid: {
+                  drawBorder: false
+                }
+              },
+              x: {
+                grid: {
+                  display: false
+                }
+              }
+            },
+            interaction: {
+              intersect: false,
+              mode: 'index'
+            }
+          }
+        });
+        
+        // 初始化每日包裹统计图表
+        const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+        // 如果图表实例已存在，先销毁
+        if (dailyChartInstance) {
+          dailyChartInstance.destroy();
+        }
+        // 创建新图表并保存实例
+        dailyChartInstance = new Chart(dailyCtx, {
+          type: 'bar',
+          data: {
+            labels: trendData.labels || ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+            datasets: [{
+              label: '收件数量',
+              data: trendData.data || [65, 59, 80, 81, 56, 55, 40],
+              backgroundColor: '#28a745',
+              borderRadius: 6,
+              borderSkipped: false,
+              borderWidth: 1,
+              borderColor: 'rgba(255, 255, 255, 0.5)'
+            }, {
+              label: '已领取',
+              data: trendData.picked || [35, 30, 45, 40, 30, 25, 20],
+              backgroundColor: '#007bff',
+              borderRadius: 6,
+              borderSkipped: false,
+              borderWidth: 1,
+              borderColor: 'rgba(255, 255, 255, 0.5)'
+            }, {
+              label: '已退回',
+              data: trendData.returned || [5, 3, 8, 10, 6, 4, 7],
+              backgroundColor: '#dc3545',
+              borderRadius: 6,
+              borderSkipped: false,
+              borderWidth: 1,
+              borderColor: 'rgba(255, 255, 255, 0.5)'
+            }]
+          },
+          options: {
+            animation: {
+              duration: 1500,
+              easing: 'easeOutBounce'
+            },
+            hover: {
+              mode: 'nearest',
+              intersect: true
+            },
+            plugins: {
+              tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                titleColor: '#fff',
+                bodyColor: '#fff',
+                padding: 12,
+                cornerRadius: 8
+              }
+            }
+          }
+        });
+        
+        // 初始化快递公司分布图表
+        const courierCtx = document.getElementById('courierChart').getContext('2d');
+        // 如果图表实例已存在，先销毁
+        if (courierChartInstance) {
+          courierChartInstance.destroy();
+        }
+        // 创建新图表并保存实例
+        courierChartInstance = new Chart(courierCtx, {
+          type: 'pie',
+          data: {
+            labels: courierData.labels || ['顺丰速运', '申通快递', '圆通速递', '韵达快递', '中通快递', '京东物流', '其他'],
+            datasets: [{
+              data: courierData.data || [25, 15, 20, 18, 12, 5, 5],
+              backgroundColor: [
+                '#FF6384',
+                '#36A2EB',
+                '#FFCE56',
+                '#4BC0C0',
+                '#9966FF',
+                '#FF9F40',
+                '#C9CBCF'
+              ],
+              borderWidth: 2,
+              borderColor: '#fff',
+              hoverOffset: 15
+            }]
+          },
+          options: {
+            animation: {
+              animateRotate: true,
+              animateScale: true,
+              duration: 1800,
+              easing: 'easeOutQuint'
+            },
+            hover: {
+              mode: 'nearest',
+              intersect: true
+            },
+            plugins: {
+              tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                titleColor: '#fff',
+                bodyColor: '#fff',
+                padding: 12,
+                cornerRadius: 8
+              }
+            }
+          }
+        });
+        
+        // 初始化用户包裹数量统计图表
+        const userPackagesCtx = document.getElementById('userPackagesChart').getContext('2d');
+        // 如果图表实例已存在，先销毁
+        if (userPackagesChartInstance) {
+          userPackagesChartInstance.destroy();
+        }
+        
+        // 从API获取用户包裹统计数据
+        try {
+          // 调用后端API获取真实的用户包裹统计数据
+          const token = localStorage.getItem('token') || localStorage.getItem('userToken') || '';
+          
+          // 先获取前10个用户的包裹统计
+          const recipientsResponse = await fetch('http://localhost:3005/api/statistics/recipients?role=admin', {
+            headers: {
+              'Authorization': `Bearer ${token || ''}`
+            }
+          });
+          if (!recipientsResponse.ok) {
+            throw new Error('获取用户包裹统计数据失败');
+          }
+          const userStats = await recipientsResponse.json();
+          
+          // 获取前10个用户
+          const topUsers = userStats.slice(0, 10);
+          const userNames = topUsers.map(item => item.name);
+          
+          // 为了实现按快递公司分组，我们需要获取每个用户的包裹按快递公司分布的数据
+          // 这里我们将模拟这个数据，因为现有API可能不直接提供这样的数据结构
+          // 在实际应用中，可以添加一个新的API端点来获取这些数据
+          
+          // 定义常见的快递公司
+          const couriers = ['顺丰速运', '申通快递', '圆通速递', '韵达快递', '中通快递', '京东物流', '极兔速递', '其他'];
+          const courierColors = {
+            '顺丰速运': '#FF6384',
+            '申通快递': '#36A2EB',
+            '圆通速递': '#FFCE56',
+            '韵达快递': '#4BC0C0',
+            '中通快递': '#9966FF',
+            '京东物流': '#FF9F40',
+            '极兔速递': '#8AC926',
+            '其他': '#C9CBCF'
+          };
+          
+          // 创建数据集 - 每个快递公司一个数据集
+          const datasets = couriers.map(courier => ({
+            label: courier,
+            data: userNames.map(userName => {
+              // 查找对应用户的数据
+              const user = topUsers.find(u => u.name === userName);
+              if (!user || !user.couriers) {
+                return 0;
+              }
+              
+              // 确保couriers是数组并查找该用户在这个快递公司的包裹数量
+              const courierArray = Array.isArray(user.couriers) ? user.couriers : [];
+              const courierData = courierArray.find(c => c.courier === courier);
+              return courierData ? courierData.count : 0;
+            }),
+            backgroundColor: courierColors[courier],
+            borderColor: courierColors[courier],
+            borderWidth: 1
+          }));
+          
+          // 确保每个用户的包裹数量总和正确
+          for (let i = 0; i < userNames.length; i++) {
+            const userTotal = topUsers.find(u => u.name === userNames[i])?.total || 0;
+            const currentSum = datasets.reduce((sum, dataset) => sum + dataset.data[i], 0);
+            
+            // 如果总和不正确，调整第一个非零数据集
+            if (currentSum !== userTotal && currentSum > 0) {
+              for (let j = 0; j < datasets.length; j++) {
+                if (datasets[j].data[i] > 0) {
+                  datasets[j].data[i] = Math.abs(datasets[j].data[i] + (userTotal - currentSum));
+                  break;
+                }
+              }
+            }
+          }
+          
+          userPackagesChartInstance = new Chart(userPackagesCtx, {
+            type: 'bar',
+            data: {
+              labels: userNames,
+              datasets: datasets
+            },
+            options: {
+              indexAxis: 'y', // 水平条形图
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: {
+                duration: 1800,
+                easing: 'easeOutQuint'
+              },
+              hover: {
+                mode: 'nearest',
+                intersect: true
+              },
+              plugins: {
+                tooltip: {
+                  backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                  titleColor: '#fff',
+                  bodyColor: '#fff',
+                  padding: 12,
+                  cornerRadius: 8
+                  // 移除tooltip动画配置
+                },
+                legend: {
+                  position: 'bottom',
+                  labels: {
+                    padding: 20,
+                    boxWidth: 12,
+                    usePointStyle: true
+                    // 移除labels动画配置
+                  }
+                  // 移除legend动画配置
+                }
+              },
+              scales: {
+                x: {
+                  stacked: true,
+                  beginAtZero: true,
+                  ticks: {
+                    precision: 0
+                  },
+                  grid: {
+                    display: false
+                  }
+                },
+                y: {
+                  stacked: true,
+                  grid: {
+                    display: false
+                  }
+                }
+              }
+            }
+          });
+        } catch (apiError) {
+          console.error('获取用户包裹统计数据失败:', apiError);
+          // 出错时使用模拟数据作为后备，按快递公司分组
+          const userNames = ['张三', '李四', '王五', '赵六', '钱七', '孙八', '周九', '吴十'];
+          const couriers = ['顺丰速运', '申通快递', '圆通速递', '韵达快递', '中通快递', '京东物流', '极兔速递'];
+          const courierColors = {
+            '顺丰速运': '#FF6384',
+            '申通快递': '#36A2EB',
+            '圆通速递': '#FFCE56',
+            '韵达快递': '#4BC0C0',
+            '中通快递': '#9966FF',
+            '京东物流': '#FF9F40',
+            '极兔速递': '#8AC926'
+          };
+          
+          // 模拟每个用户的包裹按快递公司分布
+          const totalPerUser = [15, 12, 8, 6, 5, 4, 3, 2];
+          
+          // 创建稳定的模拟数据分布，确保总和正确且快递公司比例合理
+          const createStableDistribution = () => {
+            const datasets = {};
+            // 初始化每个快递公司的数据数组
+            couriers.forEach(courier => {
+              datasets[courier] = [];
+            });
+            
+            // 为每个用户创建稳定的数据分布
+            for (let i = 0; i < userNames.length; i++) {
+              const total = totalPerUser[i];
+              if (total === 0) {
+                // 如果用户没有包裹，所有快递公司都是0
+                couriers.forEach(courier => {
+                  datasets[courier].push(0);
+                });
+                continue;
+              }
+              
+              // 为顺丰速运分配稳定的基础比例（30%-40%）
+              const sfBaseRatio = 0.3 + (i % 3) * 0.05; // 0.3, 0.35, 0.4，循环使用
+              const sfCount = Math.floor(total * sfBaseRatio);
+              datasets['顺丰速运'].push(sfCount);
+              
+              // 为其他主要快递公司分配剩余包裹
+              let remaining = total - sfCount;
+              const otherCouriers = couriers.filter(c => c !== '顺丰速运');
+              const courierCount = otherCouriers.length;
+              
+              // 为每个其他快递公司分配基本比例，确保总和正确
+              for (let j = 0; j < otherCouriers.length; j++) {
+                const courier = otherCouriers[j];
+                // 最后一个快递公司获得所有剩余包裹，确保总和正确
+                if (j === otherCouriers.length - 1) {
+                  datasets[courier].push(remaining);
+                } else {
+                  // 基于位置分配不同比例，创建稳定但有差异的分布
+                  const ratio = 0.1 + (j % 4) * 0.05; // 0.1, 0.15, 0.2, 0.25，循环使用
+                  const count = Math.floor(remaining * ratio);
+                  datasets[courier].push(count);
+                  remaining -= count;
+                }
+              }
+            }
+            
+            return datasets;
+          };
+          
+          const stableDatasets = createStableDistribution();
+          const datasets = couriers.map(courier => {
+            return {
+                label: courier,
+                data: stableDatasets[courier],
+                backgroundColor: courierColors[courier],
+              borderColor: courierColors[courier],
+              borderWidth: 1
+            };
+          });
+          
+          // 确保每个用户的包裹数量总和正确
+          for (let i = 0; i < userNames.length; i++) {
+            const currentSum = datasets.reduce((sum, dataset) => sum + dataset.data[i], 0);
+            if (currentSum !== totalPerUser[i]) {
+              // 调整第一个非零数据集
+              for (let j = 0; j < datasets.length; j++) {
+                if (datasets[j].data[i] > 0) {
+                  datasets[j].data[i] = Math.abs(datasets[j].data[i] + (totalPerUser[i] - currentSum));
+                  break;
+                }
+              }
+            }
+          }
+          
+          userPackagesChartInstance = new Chart(userPackagesCtx, {
+            type: 'bar',
+            data: {
+              labels: userNames,
+              datasets: datasets
+            },
+            options: {
+              indexAxis: 'y', // 水平条形图
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: {
+                duration: 2200,
+                easing: 'easeOutCubic',
+                delay: (context) => {
+                  const index = context.dataIndex;
+                  return index * 100;
+                },
+                from: {
+                  opacity: 0,
+                  x: -50
+                }
+              },
+              hover: {
+                mode: 'nearest',
+                intersect: true,
+                animationDuration: 250,
+                animationEasing: 'easeOutQuad'
+              },
+              plugins: {
+                tooltip: {
+                  backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                  titleColor: '#fff',
+                  bodyColor: '#fff',
+                  padding: 12,
+                  cornerRadius: 8,
+                  animation: {
+                    duration: 300,
+                    easing: 'easeOutQuad'
+                  }
+                },
+                legend: {
+                  position: 'bottom',
+                  labels: {
+                    padding: 20,
+                    boxWidth: 12,
+                    usePointStyle: true,
+                    animation: {
+                      duration: 300
+                    }
+                  },
+                  animation: {
+                    duration: 500,
+                    easing: 'easeOutQuad'
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  stacked: true,
+                  beginAtZero: true,
+                  ticks: {
+                    precision: 0
+                  },
+                  grid: {
+                    display: false
+                  }
+                },
+                y: {
+                  stacked: true,
+                  grid: {
+                    display: false
+                  }
+                }
+              }
+            }
+          });
+        }
+      } catch (error) {
+        console.error('初始化图表失败:', error);
+        showNotification('图表数据加载失败，显示默认数据', 'info');
+        
+        // 加载默认数据作为后备方案
+        loadDefaultCharts();
+      }
+    }
+    
+    // AI助手功能
+    function setupAIAssistant() {
+      const chatMessages = document.getElementById('ai-chat-messages');
+      const messageInput = document.getElementById('ai-message-input');
+      const sendBtn = document.getElementById('ai-send-btn');
+      
+      // 发送消息函数
+      async function sendMessage() {
+        const message = messageInput.value.trim();
+        if (!message) return;
+        
+        // 添加用户消息到界面
+        addMessage('user', message);
+        messageInput.value = '';
+        
+        try {
+          // 发送请求到AI API
+          const response = await fetch(`${API_BASE_URL}/ai/chat`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ message })
+          });
+          
+          const data = await response.json();
+          
+          if (data.success) {
+            // 添加AI响应到界面
+            addMessage('ai', data.response);
+          } else {
+            addMessage('ai', `抱歉，我遇到了一些问题：${data.error || '未知错误'}`);
+          }
+        } catch (error) {
+          console.error('AI聊天错误:', error);
+          addMessage('ai', '抱歉，我暂时无法回答你的问题，请稍后再试。');
+        }
+      }
+      
+      // 添加消息到聊天界面
+      function addMessage(type, content) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = type === 'user' ? 'user-message' : 'ai-message';
+        
+        const messageContent = document.createElement('div');
+        messageContent.className = 'message-content';
+        
+        // 处理换行和格式
+        const formattedContent = content.replace(/\n/g, '<br>');
+        messageContent.innerHTML = formattedContent;
+        
+        messageDiv.appendChild(messageContent);
+        chatMessages.appendChild(messageDiv);
+        
+        // 滚动到底部
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+      
+      // 发送按钮点击事件
+      sendBtn.addEventListener('click', sendMessage);
+      
+      // 回车键发送
+      messageInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          sendMessage();
+        }
+      });
+    }
+
+    // 加载默认图表数据作为后备方案
+    function loadDefaultCharts() {
+      const defaultTrendData = {
+        labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+        data: [65, 59, 80, 81, 56, 55, 40]
+      };
+      
+      const defaultCourierData = {
+        labels: ['顺丰速运', '申通快递', '圆通速递', '韵达快递', '中通快递', '京东物流', '其他'],
+        data: [25, 15, 20, 18, 12, 5, 5]
+      };
+      
+      // 加载默认包裹趋势图
+      try {
+        const packageCtx = document.getElementById('packageChart').getContext('2d');
+        // 销毁旧图表实例
+        if (packageChartInstance) {
+          packageChartInstance.destroy();
+        }
+        // 模拟已领取和已退回的数据
+        const pickedData = [45, 40, 55, 58, 40, 38, 28];
+        const returnedData = [12, 8, 15, 10, 8, 10, 7];
+        
+        packageChartInstance = new Chart(packageCtx, {
+          type: 'line',
+          data: {
+            labels: defaultTrendData.labels,
+            datasets: [
+              {
+                label: '总包裹数量',
+                data: defaultTrendData.data,
+                borderColor: '#28a745',
+                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                tension: 0.1
+              },
+              {
+                label: '已领取',
+                data: pickedData,
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                tension: 0.1
+              },
+              {
+                label: '已退回',
+                data: returnedData,
+                borderColor: '#dc3545',
+                backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                tension: 0.1
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+              duration: 2000,
+              easing: 'easeOutQuart'
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  precision: 0
+                }
+              }
+            },
+            // 移除可能导致递归的hover动画配置
+            hover: {
+              mode: 'index',
+              intersect: false
+            },
+            // 移除可能导致递归的tooltip动画配置
+            plugins: {
+              tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                titleColor: '#fff',
+                bodyColor: '#fff',
+                padding: 12,
+                cornerRadius: 8
+              }
+            }
+          }
+        });
+      } catch (e) {
+        console.error('加载默认包裹趋势图失败:', e);
+      }
+      
+      // 加载默认每日包裹统计图表
+      try {
+        const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+        // 销毁旧图表实例
+        if (dailyChartInstance) {
+          dailyChartInstance.destroy();
+        }
+        dailyChartInstance = new Chart(dailyCtx, {
+          type: 'bar',
+          data: {
+            labels: defaultTrendData.labels,
+            datasets: [{
+              label: '收件数量',
+              data: defaultTrendData.data,
+              backgroundColor: '#28a745'
+            }]
+          },
+          options: {
+            animation: {
+              duration: 1500,
+              easing: 'easeOutBounce'
+            },
+            // 移除可能导致递归的hover动画配置
+            hover: {
+              mode: 'nearest',
+              intersect: true
+            }
+          }
+        });
+      } catch (e) {
+        console.error('加载默认每日包裹统计图表失败:', e);
+      }
+      
+      // 加载默认快递公司分布图表
+      try {
+        const courierCtx = document.getElementById('courierChart').getContext('2d');
+        // 销毁旧图表实例
+        if (courierChartInstance) {
+          courierChartInstance.destroy();
+        }
+        courierChartInstance = new Chart(courierCtx, {
+          type: 'pie',
+          data: {
+            labels: defaultCourierData.labels,
+            datasets: [{
+              data: defaultCourierData.data,
+              backgroundColor: [
+                '#FF6384',
+                '#36A2EB',
+                '#FFCE56',
+                '#4BC0C0',
+                '#9966FF',
+                '#FF9F40',
+                '#C9CBCF'
+              ]
+            }]
+          },
+          options: {
+            animation: {
+              duration: 2500,
+              easing: 'easeOutCubic',
+              animateRotate: true,
+              animateScale: true
+            },
+            // 移除可能导致递归的hover动画配置
+            hover: {
+              mode: 'nearest',
+              intersect: true
+            }
+          }
+        });
+      } catch (e) {
+        console.error('加载默认快递公司分布图表失败:', e);
+      }
+      
+      // 加载默认用户包裹数量统计图表
+      try {
+        const userPackagesCtx = document.getElementById('userPackagesChart').getContext('2d');
+        // 销毁旧图表实例
+        if (userPackagesChartInstance) {
+          userPackagesChartInstance.destroy();
+        }
+        const defaultUserData = {
+          labels: ['张三', '李四', '王五', '赵六', '钱七', '孙八', '周九', '吴十'],
+          data: [15, 12, 8, 6, 5, 4, 3, 2]
+        };
+        userPackagesChartInstance = new Chart(userPackagesCtx, {
+          type: 'bar',
+          data: {
+            labels: defaultUserData.labels,
+            datasets: [{
+              label: '包裹数量',
+              data: defaultUserData.data,
+              backgroundColor: '#36A2EB',
+              borderColor: '#2563eb',
+              borderWidth: 1
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            animation: {
+              duration: 1800,
+              easing: 'easeOutQuint'
+            },
+            // 移除可能导致递归的hover动画配置和animationDuration属性
+            hover: {
+              mode: 'nearest',
+              intersect: true
+            },
+            // 移除可能导致递归的tooltip动画配置
+            plugins: {
+              tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                titleColor: '#fff',
+                bodyColor: '#fff',
+                padding: 12,
+                cornerRadius: 8
+                // 移除animation配置
+              }
+            },
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: {
+                beginAtZero: true,
+                ticks: {
+                  precision: 0
+                }
+              }
+            }
+          }
+        });
+      } catch (e) {
+        console.error('加载默认用户包裹数量统计图表失败:', e);
+      }
+    }
+    
+    // 添加包裹功能
+    async function setupAddPackage() {
+      const submitBtn = document.getElementById('submit-package-btn');
+      if (submitBtn) {
+        submitBtn.addEventListener('click', async () => {
+          const packageNumber = document.getElementById('new-package-number').value;
+          const recipientName = document.getElementById('new-recipient-name').value;
+          const recipientPhone = document.getElementById('new-recipient-phone').value;
+          const courier = document.getElementById('new-courier').value;
+          
+          // 简单验证
+          if (!packageNumber || !recipientName || !recipientPhone) {
+            showNotification('请填写完整信息', 'error');
+            return;
+          }
+          
+          try {
+            // 通过API提交数据到服务器
+            const response = await fetch(`${API_BASE_URL}/packages`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('userToken') || ''}`
+              },
+              body: JSON.stringify({
+                tracking_number: packageNumber.trim(),
+                recipient_name: recipientName.trim(),
+                recipient_phone: recipientPhone.trim(),
+                courier: courier.trim(), // 提交快递公司信息
+                remarks: '', // 可以扩展表单添加备注字段
+                status: 'arrived',
+                shelf_location: '' // 可以扩展表单添加货架位置
+              })
+            });
+            
+            if (!response.ok) {
+              const errorData = await response.json().catch(() => ({}));
+              throw new Error(errorData.message || '添加包裹失败');
+            }
+            
+            const result = await response.json();
+            showNotification(`包裹添加成功！包裹ID: ${result.id}`, 'success');
+            
+            // 清空表单
+            document.getElementById('new-package-number').value = '';
+            document.getElementById('new-recipient-name').value = '';
+            document.getElementById('new-recipient-phone').value = '';
+            
+            // 添加成功后立即更新包裹列表
+            await fetchPackages();
+            
+            // 刷新统计数据和图表数据 - 先检查权限
+            let userRole = 'user';
+            
+            // 检查多种可能的存储方式
+            const userInfo = localStorage.getItem('userInfo');
+            if (userInfo) {
+              try {
+                const parsedInfo = JSON.parse(userInfo);
+                userRole = parsedInfo.role || userRole;
+              } catch (e) {}
+            }
+            const directRole = localStorage.getItem('userRole');
+            if (directRole) {
+              userRole = directRole;
+            }
+            
+            if (userRole === 'admin') {
+              // 先获取最新统计数据
+              await fetchStatistics();
+              // 再更新图表
+              await updateCharts();
+              console.log('包裹添加成功，已更新图表数据');
+            }
+            
+          } catch (error) {
+            console.error('添加包裹错误:', error);
+            showNotification(`添加包裹失败: ${error.message}`, 'error');
+          }
+        });
+      }
+    }
+    
+    // 初始化应用
+    // 为登录后播放动画的函数
+    function animateChartsAfterLogin() {
+      // 为所有图表启用简单动画并更新，避免使用可能导致类型错误的复杂配置
+      if (packageChartInstance) {
+        packageChartInstance.options.animation = {
+          duration: 2000,
+          easing: 'easeOutQuart'
+        };
+        packageChartInstance.update('active');
+      }
+      
+      if (dailyChartInstance) {
+        dailyChartInstance.options.animation = {
+          duration: 2000,
+          easing: 'easeOutElastic'
+          // 移除可能导致类型错误的delay函数和from对象
+        };
+        dailyChartInstance.update('active');
+      }
+      
+      if (courierChartInstance) {
+        courierChartInstance.options.animation = {
+          animateRotate: true,
+          animateScale: true,
+          duration: 2800,
+          easing: 'easeOutCubic'
+          // 移除可能导致类型错误的delay函数和from对象
+        };
+        courierChartInstance.update('active');
+      }
+      
+      if (userPackagesChartInstance) {
+        userPackagesChartInstance.options.animation = {
+          duration: 2200,
+          easing: 'easeOutCubic'
+          // 移除可能导致类型错误的delay函数和from对象
+        };
+        userPackagesChartInstance.update('active');
+      }
+    }
+    
+    async function initApp() {
+      // 首先检查登录状态 - 修改后的函数只会对管理员进行重定向
+      checkLoginStatus();
+      
+      // 设置导航和登出功能
+      setupNavigation();
+      setupLogout();
+      
+      try {
+        // 获取用户信息 - 兼容多种存储方式
+        let userRole = 'user'; // 默认普通用户
+        try {
+          const userInfoStr = localStorage.getItem('userInfo');
+          if (userInfoStr) {
+            const userInfo = JSON.parse(userInfoStr);
+            userRole = userInfo.role || userRole;
+          } else if (localStorage.getItem('userRole')) {
+            userRole = localStorage.getItem('userRole');
+          }
+        } catch (e) {
+          console.log('解析用户信息失败，使用默认角色');
+        }
+        
+        // 只有管理员才调用数据分析相关功能
+        if (userRole === 'admin') {
+          // 获取并更新统计数据
+          await fetchStatistics();
+          
+          // 初始化数据分析图表
+          await initDashboardCharts();
+          
+          // 登录成功后播放图表动画
+          animateChartsAfterLogin();
+        }
+        
+        // 设置添加包裹功能
+        await setupAddPackage();
+        
+        // 设置包裹管理功能
+        await setupPackageManagement();
+        
+        // 初始化AI助手
+        setupAIAssistant();
+        
+        showNotification('登录成功，欢迎回来！', 'success');
+      } catch (error) {
+        console.error('初始化应用错误:', error);
+        showNotification('应用初始化过程中发生错误', 'error');
+      }
+    }
+    
+    // 为tab-content添加基础样式
+    const style = document.createElement('style');
+    style.textContent = `
+      .tab-content {
+        display: none;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.5s ease, transform 0.5s ease;
+      }
+      .tab-content.active {
+        display: block;
+        opacity: 1;
+        transform: translateY(0);
+      }
+      /* 导航菜单样式 */
+      .nav-container {
+        width: 100%;
+      }
+      .nav-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .nav-item {
+        padding: 12px 20px;
+        margin-bottom: 5px;
+        cursor: pointer;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        transition: all 0.3s ease;
+      }
+      .nav-item:hover {
+        background-color: #f0f2f5;
+      }
+      .nav-item.active {
+        background: linear-gradient(135deg, #A5D6A7 0%, #C8E6C9 50%, #81C784 100%);
+        background-size: 200% 200%;
+        color: white;
+        transition: all 0.4s ease;
+        animation: gradientMove 3s ease infinite;
+      }
+      
+      @keyframes gradientMove {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+      .nav-icon {
+        font-size: 18px;
+        margin-right: 10px;
+        width: 24px;
+        text-align: center;
+      }
+      .nav-text {
+        font-size: 14px;
+        font-weight: 500;
+      }
+      
+      /* 排序控件样式 */
+      .sortable {
+        cursor: pointer;
+        user-select: none;
+        position: relative;
+        padding-right: 12px;
+      }
+      
+      .sortable:hover {
+        background-color: #f5f5f5;
+      }
+      
+      .sort-icon {
+        margin-left: 4px;
+        font-size: 12px;
+        color: #999;
+        transition: color 0.3s ease;
+      }
+      
+      /* 按钮样式 */
+      .btn-update {
+        border: none;
+        padding: 6px 12px;
+        margin-right: 8px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      
+      .btn-picked {
+        background-color: #4CAF50;
+        color: white;
+      }
+      
+      .btn-returned {
+        background-color: #f44336;
+        color: white;
+      }
+      
+      /* 状态样式 */
+      .status-pending {
+        color: #ff9800;
+      }
+      
+      .status-delivered {
+        color: #4caf50;
+      }
+      
+      .status-expired {
+        color: #f44336;
+      }
+      
+      .status-returned {
+        color: #f44336;
+        font-weight: bold;
+      }
+    `;
+    document.head.appendChild(style);
+    
+    // 获取包裹列表
+    async function fetchPackages(filters = {}) {
+      console.log('执行查询，筛选条件:', filters);
+      try {
+        let url = `${API_BASE_URL}/packages`;
+        
+        // 添加筛选参数
+        const queryParams = new URLSearchParams();
+        // 获取用户信息（用于检查是否是管理员）
+        let userRole = 'user'; // 默认普通用户
+        
+        try {
+          const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+          if (userInfo && userInfo.role) {
+            userRole = userInfo.role;
+          } else if (localStorage.getItem('userRole')) {
+            userRole = localStorage.getItem('userRole');
+          }
+        } catch (e) {
+          console.log('解析用户信息失败，使用默认角色');
+        }
+        
+        console.log('用户角色:', userRole);
+        
+        // 根据用户角色添加参数
+        queryParams.append('role', userRole);
+        
+        // 无论用户角色如何，只要提供了手机号就添加phone参数
+        if (filters.phone) {
+          queryParams.append('phone', filters.phone);
+          console.log('添加手机号参数:', filters.phone);
+        }
+        
+        if (filters.status && filters.status !== 'all') {
+          queryParams.append('status', filters.status);
+          console.log('添加状态筛选:', filters.status);
+        }
+        
+        // 添加排序参数
+        queryParams.append('sort_field', currentSort.field);
+        queryParams.append('sort_direction', currentSort.direction);
+        console.log('添加排序参数:', currentSort.field, currentSort.direction);
+        
+        if (filters.search) {
+          url = `${API_BASE_URL}/packages/search?keyword=${encodeURIComponent(filters.search)}`;
+          console.log('使用搜索接口，关键词:', filters.search);
+          // 对于搜索接口，也需要添加角色、手机号和排序参数
+          if (queryParams.toString()) {
+            url += `&${queryParams.toString()}`;
+          }
+        } else if (queryParams.toString()) {
+          url += `?${queryParams.toString()}`;
+        }
+        
+        console.log('最终请求URL:', url);
+        
+        // 对于普通用户，无需登录信息，直接发送请求
+        const fetchOptions = {
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        };
+        
+        // 只有管理员才需要授权令牌
+        if (userRole === 'admin') {
+          const token = localStorage.getItem('userToken') || localStorage.getItem('token');
+          if (token) {
+            fetchOptions.headers.Authorization = `Bearer ${token}`;
+          }
+        }
+        
+        const response = await fetch(url, fetchOptions);
+        
+        console.log('API响应状态:', response.status);
+        
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.message || `获取包裹列表失败，状态码: ${response.status}`);
+        }
+        
+        const responseData = await response.json();
+        // 从响应中提取data属性，因为API返回的是{data: [...packages]}格式
+        const packages = responseData.data || [];
+        renderPackages(packages);
+        return packages;
+      } catch (error) {
+        console.error('获取包裹列表错误:', error);
+        // 移除普通用户需要登录的提示，直接显示获取失败信息
+        showNotification('获取包裹列表失败', 'error');
+        return [];
+      }
+    }
+
+    // 渲染包裹列表
+    function renderPackages(packages) {
+      const packagesList = document.getElementById('packages-list');
+      if (!packagesList) return;
+      
+      // 清空现有列表
+      packagesList.innerHTML = '';
+      
+      if (packages.length === 0) {
+        const emptyRow = document.createElement('tr');
+        emptyRow.innerHTML = `<td colspan="8" style="text-align: center; padding: 20px; color: #6c757d;">暂无包裹数据</td>`;
+        packagesList.appendChild(emptyRow);
+        return;
+      }
+      
+      // 渲染每个包裹
+      packages.forEach(pkg => {
+        const row = document.createElement('tr');
+        
+        // 格式化日期
+        const arrivalTime = new Date(pkg.arrival_time).toLocaleString('zh-CN');
+        // 格式化出库时间
+        const outboundTime = pkg.outbound_time ? new Date(pkg.outbound_time).toLocaleString('zh-CN') : '-';
+        
+        // 状态显示文本
+        let statusText, statusClass;
+        switch (pkg.status) {
+            case 'arrived':
+                statusText = '待取件';
+                statusClass = 'status-pending';
+                break;
+            case 'picked':
+                statusText = '已取件';
+                statusClass = 'status-delivered';
+                break;
+            case 'returned':
+                statusText = '已退回';
+                statusClass = 'status-expired';
+                break;
+            default:
+                statusText = '未知';
+                statusClass = '';
+        }
+        
+        // 获取用户信息以确定权限
+        const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+        const userRole = userInfo.role || 'user';
+        
+        // 根据用户角色生成操作按钮
+        let actionButtons = '';
+        if (pkg.status === 'arrived') {
+          // 已取件按钮对所有用户可见
+          actionButtons += `<button class="btn-update btn-picked" data-id="${pkg.id}" data-status="picked">已取件</button>`;
+          
+          // 已退回和删除按钮只对管理员可见
+          if (userRole === 'admin') {
+            actionButtons += `
+               <button class="btn-update btn-returned" data-id="${pkg.id}" data-status="returned">已退回</button>
+               <button class="btn-delete" data-id="${pkg.id}">删除</button>`;
+          }
+        } else if (userRole === 'admin') {
+          // 非待取状态下，只有管理员可以删除
+          actionButtons += `<button class="btn-delete" data-id="${pkg.id}">删除</button>`;
+        }
+        
+        row.innerHTML = `
+          <td>${pkg.tracking_number}</td>
+          <td>${pkg.recipient_name}</td>
+          <td>${pkg.recipient_phone}</td>
+          <td>${getCourierName(pkg.courier || 'other')}</td>
+          <td>${arrivalTime}</td>
+          <td>${outboundTime}</td>
+          <td class="${statusClass}">${statusText}</td>
+          <td>${actionButtons}</td>
+        `;
+        
+        packagesList.appendChild(row);
+      });
+      
+      // 添加事件监听器
+      attachPackageEventListeners();
+    }
+
+    // 获取快递公司名称
+    function getCourierName(courierValue) {
+      // 如果已经是完整的公司名称或者不为空，直接返回
+      if (courierValue && courierValue.length > 3) {
+        return courierValue;
+      }
+      
+      // 同时保留代码映射功能，兼容旧数据
+      const courierMap = {
+        'sf': '顺丰速运',
+        'sto': '申通快递',
+        'yd': '圆通速递',
+        'yt': '韵达快递',
+        'zto': '中通快递',
+        'jd': '京东物流',
+        'other': '其他',
+        '': '未指定'
+      };
+      return courierMap[courierValue] || (courierValue || '未指定');
+    }
+
+    // 更新包裹状态 (将在下方使用完整版本)
+
+    // 删除包裹
+    async function deletePackage(id) {
+      if (!confirm('确定要删除这个包裹吗？')) {
+        return;
+      }
+      
+      try {
+        const response = await fetch(`${API_BASE_URL}/packages/${id}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('userToken') || ''}`
+          }
+        });
+        
+        if (!response.ok) {
+          throw new Error('删除包裹失败');
+        }
+        
+        showNotification('包裹删除成功', 'success');
+        
+        // 重新获取包裹列表
+        const filters = getCurrentFilters();
+        await fetchPackages(filters);
+        
+        // 刷新统计数据
+        await fetchStatistics();
+        
+        // 更新图表数据
+        await updateCharts();
+      } catch (error) {
+        console.error('删除包裹错误:', error);
+        showNotification('删除包裹失败', 'error');
+      }
+    }
+
+    // 获取当前筛选条件
+    function getCurrentFilters() {
+      const searchValue = document.getElementById('combined-search')?.value || '';
+      const isPhoneNumber = /^1[3-9]\d{9}$/.test(searchValue); // 简单的手机号验证
+      
+      return {
+        status: document.getElementById('status-filter')?.value || 'all',
+        search: isPhoneNumber ? '' : searchValue,
+        phone: isPhoneNumber ? searchValue : ''
+      };
+    }
+
+    // 添加包裹操作的事件监听器
+    function attachPackageEventListeners() {
+      // 更新状态按钮
+      document.querySelectorAll('.btn-update').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = e.target.getAttribute('data-id');
+          const status = e.target.getAttribute('data-status') || 'picked';
+          updatePackageStatus(id, status);
+        });
+      });
+      
+      // 删除按钮
+      document.querySelectorAll('.btn-delete').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = e.target.getAttribute('data-id');
+          deletePackage(id);
+        });
+      });
+    }
+
+    // 设置包裹管理页面的功能
+    // 排序状态管理
+    let currentSort = {
+      field: 'arrival_time',
+      direction: 'desc'
+    };
+    
+    // 初始化排序功能
+    function initSorting() {
+      const sortableHeaders = document.querySelectorAll('.sortable');
+      sortableHeaders.forEach(header => {
+        header.addEventListener('click', () => {
+          const field = header.getAttribute('data-sort');
+          
+          // 如果点击的是当前排序字段，切换排序方向
+          if (currentSort.field === field) {
+            currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+          } else {
+            // 否则设置为新字段，并默认为升序
+            currentSort.field = field;
+            currentSort.direction = 'asc';
+          }
+          
+          // 更新排序图标
+          updateSortIcons();
+          
+          // 重新获取数据并应用排序
+          fetchPackages(getCurrentFilters());
+        });
+      });
+      
+      // 初始化时设置默认排序图标
+      updateSortIcons();
+    }
+    
+    // 更新排序图标显示
+    function updateSortIcons() {
+      const sortableHeaders = document.querySelectorAll('.sortable');
+      sortableHeaders.forEach(header => {
+        const icon = header.querySelector('.sort-icon');
+        const field = header.getAttribute('data-sort');
+        
+        if (field === currentSort.field) {
+          icon.textContent = currentSort.direction === 'asc' ? ' ↑' : ' ↓';
+          icon.style.color = '#4CAF50';
+        } else {
+          icon.textContent = '';
+          icon.style.color = '';
+        }
+      });
+    }
+    
+    async function setupPackageManagement() {
+      const combinedSearchInput = document.getElementById('combined-search');
+      const statusFilter = document.getElementById('status-filter');
+      const addPackageBtn = document.getElementById('add-package-btn');
+      const queryBtn = document.getElementById('query-btn');
+      
+      // 初始化排序功能
+      initSorting();
+      
+      // 检查是否是管理员（用于界面显示控制）
+      let isAdmin = false;
+      try {
+        // 检查多种可能的存储方式
+        const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+        if (userInfo && userInfo.role === 'admin') {
+          isAdmin = true;
+        } else if (localStorage.getItem('userRole') === 'admin') {
+          isAdmin = true;
+        } else if (localStorage.getItem('token')?.includes('admin') || localStorage.getItem('userToken')?.includes('admin')) {
+          isAdmin = true;
+        }
+      } catch (e) {
+        console.log('解析用户信息失败，默认为普通用户');
+      }
+      
+      // 对于普通用户，需要隐藏添加包裹按钮
+      if (!isAdmin && addPackageBtn) {
+        addPackageBtn.style.display = 'none';
+      }
+      
+      // 搜索功能 - 整合后的搜索栏
+      if (combinedSearchInput) {
+        combinedSearchInput.addEventListener('input', (e) => {
+          // 如果输入的是手机号格式（11位数字），可以限制只允许输入数字
+          const value = e.target.value;
+          const isPhoneNumber = /^1[3-9]\d{0,9}$/.test(value); // 检查是否是手机号格式的部分输入
+          
+          // 如果是手机号格式的输入，只允许输入数字
+          if (isPhoneNumber) {
+            e.target.value = value.replace(/[^0-9]/g, '');
+          }
+          
+          // 移除输入时自动搜索的功能，只保留输入限制逻辑
+        });
+      }
+      
+      // 查询按钮点击事件
+      if (queryBtn) {
+        console.log('查询按钮已找到，设置点击事件监听器');
+        queryBtn.addEventListener('click', async () => {
+          console.log('查询按钮被点击');
+          const filters = getCurrentFilters();
+          await fetchPackages(filters);
+        });
+      } else {
+        console.error('未找到查询按钮元素！');
+      }
+      
+      // 状态筛选
+      if (statusFilter) {
+        statusFilter.addEventListener('change', async () => {
+          const filters = getCurrentFilters();
+          await fetchPackages(filters);
+        });
+      }
+      
+      // 添加包裹按钮跳转到添加包裹页面
+      if (addPackageBtn) {
+        addPackageBtn.addEventListener('click', () => {
+          // 切换到添加包裹标签
+          const addPackageTab = document.querySelector('.nav-item[data-target="add-package"]');
+          if (addPackageTab) {
+            addPackageTab.click();
+          }
+        });
+      }
+      
+      // 管理员自动加载所有包裹，普通用户不自动加载
+      if (isAdmin) {
+        await fetchPackages();
+      }
+    }
+
+      // 更新图表数据的函数
+      async function updateCharts() {
+        const startTime = new Date().toISOString();
+        console.log(`[${startTime}] 开始更新图表数据`);
+        
+        // 检查用户角色，只有管理员才更新图表 - 检查多种可能的存储方式
+        let userRole = 'user';
+        
+        // 检查方式1: 从userInfo对象中获取
+        const userInfo = localStorage.getItem('userInfo');
+        console.log(`[${new Date().toISOString()}] 检查方式1 - userInfo:`, userInfo ? '存在' : '不存在');
+        if (userInfo) {
+          try {
+            const parsedInfo = JSON.parse(userInfo);
+            userRole = parsedInfo.role || userRole;
+            console.log(`[${new Date().toISOString()}] 从userInfo解析得到角色:`, parsedInfo.role);
+          } catch (e) {
+            console.log(`[${new Date().toISOString()}] 解析userInfo失败:`, e);
+          }
+        }
+        
+        // 检查方式2: 直接获取userRole键
+        const directRole = localStorage.getItem('userRole');
+        console.log(`[${new Date().toISOString()}] 检查方式2 - directRole:`, directRole);
+        if (directRole) {
+          userRole = directRole;
+          console.log(`[${new Date().toISOString()}] 从directRole获取角色:`, directRole);
+        }
+        
+        // 检查方式3: 从token中推断（如果可能）
+        const token = localStorage.getItem('token') || localStorage.getItem('userToken');
+        console.log(`[${new Date().toISOString()}] 检查方式3 - token存在:`, !!token);
+        if (token && token.includes('admin')) {
+          userRole = 'admin';
+          console.log(`[${new Date().toISOString()}] 从token推断得到角色: admin`);
+        }
+        
+        console.log(`[${new Date().toISOString()}] 更新图表 - 最终用户角色:`, userRole);
+        
+        if (userRole !== 'admin') {
+          console.log(`[${new Date().toISOString()}] 非管理员角色，不更新图表数据`);
+          return;
+        }
+        
+        try {
+          // 重新获取趋势数据，使用正确的API基础URL
+          console.log(`[${new Date().toISOString()}] 准备获取趋势数据，API URL:`, `${API_BASE_URL}/trends?role=admin`);
+          const trendResponse = await fetch(`${API_BASE_URL}/trends?role=admin`, {
+            headers: {
+              'Authorization': `Bearer ${token || ''}`
+            }
+          });
+          console.log(`[${new Date().toISOString()}] 获取趋势数据响应状态:`, trendResponse.status);
+          if (!trendResponse.ok) {
+            if (trendResponse.status === 403) {
+              console.log(`[${new Date().toISOString()}] 权限不足，无法获取趋势数据`);
+              return;
+            }
+            throw new Error('获取趋势数据失败');
+          }
+          const trendData = await trendResponse.json();
+          console.log(`[${new Date().toISOString()}] 获取到的趋势数据:`, JSON.stringify(trendData));
+          
+          // 重新获取快递公司分布数据，使用正确的API基础URL
+          console.log(`[${new Date().toISOString()}] 准备获取快递公司分布数据，API URL:`, `${API_BASE_URL}/statistics/types?role=admin`);
+          const courierResponse = await fetch(`${API_BASE_URL}/statistics/types?role=admin`, {
+            headers: {
+              'Authorization': `Bearer ${token || ''}`
+            }
+          });
+          console.log(`[${new Date().toISOString()}] 获取快递公司分布数据响应状态:`, courierResponse.status);
+          if (!courierResponse.ok) {
+            if (courierResponse.status === 403) {
+              console.log(`[${new Date().toISOString()}] 权限不足，无法获取快递公司分布数据`);
+              return;
+            }
+            throw new Error('获取快递公司分布数据失败');
+          }
+          const courierData = await courierResponse.json();
+          console.log(`[${new Date().toISOString()}] 获取到的快递公司分布数据:`, JSON.stringify(courierData));
+          
+          // 重新获取用户包裹数量统计数据
+          console.log(`[${new Date().toISOString()}] 准备获取用户包裹数量统计数据，API URL:`, `${API_BASE_URL}/statistics/recipients?role=admin`);
+          const userPackagesResponse = await fetch(`${API_BASE_URL}/statistics/recipients?role=admin`, {
+            headers: {
+              'Authorization': `Bearer ${token || ''}`
+            }
+          });
+          console.log(`[${new Date().toISOString()}] 获取用户包裹数量统计数据响应状态:`, userPackagesResponse.status);
+          if (!userPackagesResponse.ok) {
+            if (userPackagesResponse.status === 403) {
+              console.log(`[${new Date().toISOString()}] 权限不足，无法获取用户包裹统计数据`);
+              // 不抛出错误，继续更新其他图表
+            }
+          }
+          const userPackagesData = await userPackagesResponse.json().catch(() => ({ labels: [], data: [] }));
+          console.log(`[${new Date().toISOString()}] 获取到的用户包裹数据:`, JSON.stringify(userPackagesData));
+          
+          // 处理用户包裹数据，移除数据数量限制，显示所有数据
+          const processedUserData = {
+            labels: userPackagesData.map(item => item.name),
+            data: userPackagesData.map(item => item.count)
+          };
+          console.log(`[${new Date().toISOString()}] 处理后的用户包裹数据:`, JSON.stringify(processedUserData));
+          
+          // 更新包裹趋势图
+          if (packageChartInstance) {
+            console.log(`[${new Date().toISOString()}] 更新包裹趋势图，标签长度:`, (trendData.labels || []).length, '数据长度:', (trendData.data || []).length);
+            packageChartInstance.data.labels = trendData.labels || [];
+            packageChartInstance.data.datasets[0].data = trendData.data || [];
+            
+            // 更新已领取数据
+            if (packageChartInstance.data.datasets.length > 1) {
+              console.log(`[${new Date().toISOString()}] 设置已领取数据:`, trendData.picked || []);
+              packageChartInstance.data.datasets[1].data = trendData.picked || [];
+            }
+            
+            // 更新已退回数据
+            if (packageChartInstance.data.datasets.length > 2) {
+              console.log(`[${new Date().toISOString()}] 设置已退回数据:`, trendData.returned || []);
+              packageChartInstance.data.datasets[2].data = trendData.returned || [];
+            }
+            
+            packageChartInstance.update();
+            console.log(`[${new Date().toISOString()}] 包裹趋势图更新完成`);
+          } else {
+            console.log(`[${new Date().toISOString()}] 包裹趋势图实例不存在`);
+          }
+          
+          // 更新每日包裹统计图表
+          if (dailyChartInstance) {
+            console.log(`[${new Date().toISOString()}] 更新每日包裹统计图表，实例存在`);
+            const defaultLabels = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+            dailyChartInstance.data.labels = trendData.labels && trendData.labels.length > 0 ? trendData.labels : defaultLabels;
+            console.log(`[${new Date().toISOString()}] 设置趋势图标签:`, dailyChartInstance.data.labels);
+            
+            // 确保数据集存在
+            if (dailyChartInstance.data.datasets && dailyChartInstance.data.datasets.length > 0) {
+              console.log(`[${new Date().toISOString()}] 数据集存在，设置收件数据:`, trendData.data || []);
+              dailyChartInstance.data.datasets[0].data = trendData.data || [];
+              
+              // 更新已领取数据
+              if (dailyChartInstance.data.datasets.length > 1) {
+                console.log(`[${new Date().toISOString()}] 设置已领取数据:`, trendData.picked || []);
+                dailyChartInstance.data.datasets[1].data = trendData.picked || [];
+              }
+              
+              // 更新已退回数据
+              if (dailyChartInstance.data.datasets.length > 2) {
+                console.log(`[${new Date().toISOString()}] 设置已退回数据:`, trendData.returned || []);
+                dailyChartInstance.data.datasets[2].data = trendData.returned || [];
+              }
+              
+              console.log(`[${new Date().toISOString()}] 调用dailyChartInstance.update('none')`);
+              dailyChartInstance.update('none'); // 使用'none'模式快速更新
+              console.log(`[${new Date().toISOString()}] 每日包裹统计图表更新完成`);
+            } else {
+              console.log(`[${new Date().toISOString()}] 数据集不存在或为空`);
+            }
+          } else {
+            console.log(`[${new Date().toISOString()}] 每日包裹统计图表实例不存在`);
+          }
+          
+          // 更新快递公司分布图表
+          if (courierChartInstance) {
+            console.log(`[${new Date().toISOString()}] 更新快递公司分布图表`);
+            courierChartInstance.data.labels = courierData.labels || [];
+            courierChartInstance.data.datasets[0].data = courierData.data || [];
+            courierChartInstance.update();
+            console.log(`[${new Date().toISOString()}] 快递公司分布图表更新完成`);
+          } else {
+            console.log(`[${new Date().toISOString()}] 快递公司分布图表实例不存在`);
+          }
+          
+          // 更新用户包裹数量统计图表
+          if (userPackagesChartInstance) {
+            console.log(`[${new Date().toISOString()}] 更新用户包裹数量统计图表`);
+            userPackagesChartInstance.data.labels = processedUserData.labels || [];
+            userPackagesChartInstance.data.datasets[0].data = processedUserData.data || [];
+            userPackagesChartInstance.update();
+            console.log(`[${new Date().toISOString()}] 用户包裹数量统计图表更新完成`);
+          } else {
+            console.log(`[${new Date().toISOString()}] 用户包裹数量统计图表实例不存在`);
+          }
+          
+          const endTime = new Date();
+          console.log(`[${endTime.toISOString()}] 所有图表数据更新完成，总耗时: ${(endTime - new Date(startTime)) / 1000} 秒`);
+        } catch (error) {
+          console.error(`[${new Date().toISOString()}] 更新图表数据失败:`, error);
+          // 失败时不影响用户体验，静默处理
+        }
+      }
+      
+      // 修改updatePackageStatus函数，添加更新图表的调用
+      async function updatePackageStatus(id, status) {
+        const startTime = new Date().toISOString();
+        console.log(`[${startTime}] 开始更新包裹状态，ID: ${id}, 新状态: ${status}`);
+        try {
+          const response = await fetch(`${API_BASE_URL}/packages/${id}`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${localStorage.getItem('userToken') || ''}`
+            },
+            body: JSON.stringify({ status })
+          });
+          
+          console.log(`[${new Date().toISOString()}] 包裹状态更新请求响应状态:`, response.status);
+          
+          if (!response.ok) {
+            throw new Error('更新包裹状态失败');
+          }
+          
+          showNotification('包裹状态更新成功', 'success');
+          console.log(`[${new Date().toISOString()}] 显示成功通知，准备刷新包裹列表`);
+          
+          // 重新获取包裹列表
+          const filters = getCurrentFilters();
+          console.log(`[${new Date().toISOString()}] 获取当前过滤器:`, filters);
+          await fetchPackages(filters);
+          console.log(`[${new Date().toISOString()}] 包裹列表已刷新`);
+          
+          // 刷新统计数据和图表数据 - 先检查权限
+          let userRole = 'user';
+          console.log(`[${new Date().toISOString()}] 准备检查用户权限`);
+          
+          // 检查多种可能的存储方式
+          const userInfo = localStorage.getItem('userInfo');
+          console.log(`[${new Date().toISOString()}] 检查userInfo:`, userInfo ? '存在' : '不存在');
+          if (userInfo) {
+            try {
+              const parsedInfo = JSON.parse(userInfo);
+              userRole = parsedInfo.role || userRole;
+              console.log(`[${new Date().toISOString()}] 从userInfo获取角色:`, parsedInfo.role);
+            } catch (e) {
+              console.log(`[${new Date().toISOString()}] 解析userInfo失败:`, e);
+            }
+          }
+          
+          const directRole = localStorage.getItem('userRole');
+          console.log(`[${new Date().toISOString()}] 检查directRole:`, directRole);
+          if (directRole) {
+            userRole = directRole;
+            console.log(`[${new Date().toISOString()}] 从directRole获取角色:`, directRole);
+          }
+          
+          console.log(`[${new Date().toISOString()}] 最终用户角色:`, userRole);
+          
+          if (userRole === 'admin') {
+            console.log(`[${new Date().toISOString()}] 管理员权限，准备刷新统计数据`);
+            await fetchStatistics();
+            console.log(`[${new Date().toISOString()}] 统计数据已刷新，准备更新图表`);
+            await updateCharts();
+            console.log(`[${new Date().toISOString()}] 图表数据已更新，状态更新流程完成，总耗时: ${(new Date() - new Date(startTime)) / 1000} 秒`);
+          } else {
+            console.log(`[${new Date().toISOString()}] 非管理员角色，跳过统计和图表更新`);
+          }
+        } catch (error) {
+          console.error('更新包裹状态错误:', error);
+          showNotification('更新包裹状态失败', 'error');
+        }
+      }
+      
+      // 修改deletePackage函数，添加更新图表的调用
+      async function deletePackage(id) {
+        if (!confirm('确定要删除这个包裹吗？')) {
+          return;
+        }
+        
+        try {
+          const response = await fetch(`${API_BASE_URL}/packages/${id}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${localStorage.getItem('userToken') || ''}`
+            }
+          });
+          
+          if (!response.ok) {
+            throw new Error('删除包裹失败');
+          }
+          
+          showNotification('包裹删除成功', 'success');
+          
+          // 重新获取包裹列表
+          const filters = getCurrentFilters();
+          await fetchPackages(filters);
+          
+          // 刷新统计数据和图表数据 - 先检查权限
+          let userRole = 'user';
+          // 检查多种可能的存储方式
+          const userInfoStr = localStorage.getItem('userInfo');
+          if (userInfoStr) {
+            try {
+              const parsedInfo = JSON.parse(userInfoStr);
+              userRole = parsedInfo.role || userRole;
+            } catch (e) {
+              console.log('解析userInfo失败');
+            }
+          }
+          const directRole = localStorage.getItem('userRole');
+          if (directRole) {
+            userRole = directRole;
+          }
+          const token = localStorage.getItem('token') || localStorage.getItem('userToken');
+          if (token && token.includes('admin')) {
+            userRole = 'admin';
+          }
+          
+          console.log('删除包裹后 - 当前用户角色:', userRole);
+          
+          if (userRole === 'admin') {
+            await fetchStatistics();
+            await updateCharts();
+          }
+        } catch (error) {
+          console.error('删除包裹错误:', error);
+          showNotification('删除包裹失败', 'error');
+        }
+      }
+    
+    // DOM加载完成后初始化应用
+    document.addEventListener('DOMContentLoaded', () => {
+      initApp().catch(error => {
+        console.error('应用初始化失败:', error);
+        showNotification('应用初始化失败，请刷新页面重试', 'error');
+      });
+      
+      // 设置定时刷新，每30秒更新一次图表数据，但只对管理员生效
+      let userRole = 'user';
+      
+      // 检查方式1: 从userInfo对象中获取
+      const userInfoStr = localStorage.getItem('userInfo');
+      if (userInfoStr) {
+        try {
+          const parsedInfo = JSON.parse(userInfoStr);
+          userRole = parsedInfo.role || userRole;
+        } catch (e) {
+          console.log('解析userInfo失败');
+        }
+      }
+      
+      // 检查方式2: 直接获取userRole键
+      const directRole = localStorage.getItem('userRole');
+      if (directRole) {
+        userRole = directRole;
+      }
+      
+      // 检查方式3: 从token中推断（如果可能）
+      const token = localStorage.getItem('token') || localStorage.getItem('userToken');
+      if (token && token.includes('admin')) {
+        userRole = 'admin';
+      }
+      
+      console.log('初始化定时刷新 - 当前用户角色:', userRole);
+      
+      if (userRole === 'admin') {
+        setInterval(updateCharts, 30000);
+      }
+    });
+  </script>
+</body>
+</html>

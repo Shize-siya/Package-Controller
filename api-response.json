@@ -1,0 +1,168 @@
+[
+  {
+    "name": "王五",
+    "total": 9,
+    "couriers": [
+      {
+        "courier": "中通快递",
+        "count": 2
+      },
+      {
+        "courier": "圆通速递",
+        "count": 2
+      },
+      {
+        "courier": "申通快递",
+        "count": 1
+      },
+      {
+        "courier": "顺丰速运",
+        "count": 4
+      }
+    ]
+  },
+  {
+    "name": "张三",
+    "total": 5,
+    "couriers": [
+      {
+        "courier": "申通快递",
+        "count": 1
+      },
+      {
+        "courier": "顺丰速运",
+        "count": 4
+      }
+    ]
+  },
+  {
+    "name": "123",
+    "total": 5,
+    "couriers": [
+      {
+        "courier": "京东物流",
+        "count": 1
+      },
+      {
+        "courier": "韵达快递",
+        "count": 2
+      },
+      {
+        "courier": "顺丰速运",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "name": "李四",
+    "total": 4,
+    "couriers": [
+      {
+        "courier": "中通快递",
+        "count": 1
+      },
+      {
+        "courier": "圆通速递",
+        "count": 1
+      },
+      {
+        "courier": "韵达快递",
+        "count": 1
+      },
+      {
+        "courier": "顺丰速运",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "name": "赵六",
+    "total": 1,
+    "couriers": [
+      {
+        "courier": "韵达快递",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "name": "钱七",
+    "total": 1,
+    "couriers": [
+      {
+        "courier": "申通快递",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "name": "孙八",
+    "total": 1,
+    "couriers": [
+      {
+        "courier": "极兔速递",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "name": "周九",
+    "total": 1,
+    "couriers": [
+      {
+        "courier": "京东物流",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "name": "吴十",
+    "total": 1,
+    "couriers": [
+      {
+        "courier": "顺丰速运",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "name": "郑十一",
+    "total": 1,
+    "couriers": [
+      {
+        "courier": "中通快递",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "name": "陈十二",
+    "total": 1,
+    "couriers": [
+      {
+        "courier": "圆通速递",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "name": "1234",
+    "total": 1,
+    "couriers": [
+      {
+        "courier": "京东物流",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "name": "231432",
+    "total": 1,
+    "couriers": [
+      {
+        "courier": "极兔速递",
+        "count": 1
+      }
+    ]
+  }
+]

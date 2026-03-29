@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>菜鸟驿站包裹管理系统 - 登录</title>
+  <style>
+    /* 重置样式 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Arial', 'Microsoft YaHei', sans-serif;
+      background-image: url('sky_background.svg');
+      background-size: cover;
+      background-position: center;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    
+    /* 云朵漂浮动画 */
+    .cloud:nth-child(1) {
+      animation: float 30s ease-in-out infinite;
+    }
+    
+    .cloud:nth-child(2) {
+      animation: float 35s ease-in-out 5s infinite;
+    }
+    
+    .cloud:nth-child(3) {
+      animation: float 25s ease-in-out 2s infinite;
+    }
+    
+    .cloud:nth-child(4) {
+      animation: float 40s ease-in-out 8s infinite;
+    }
+    
+    .cloud:nth-child(5) {
+      animation: float 32s ease-in-out 3s infinite;
+    }
+    
+    .cloud:nth-child(6) {
+      animation: float 28s ease-in-out 6s infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% {
+        transform: translate(0, 0) rotate(0deg);
+      }
+      25% {
+        transform: translate(20px, -10px) rotate(1deg);
+      }
+      50% {
+        transform: translate(0, -20px) rotate(0deg);
+      }
+      75% {
+        transform: translate(-20px, -10px) rotate(-1deg);
+      }
+    }
+    
+    /* 登录容器样式 */
+    .login-container {
+      background: white;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      border: 1px solid #eaeaea;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .login-container:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+    }
+    
+    .login-container h1 {
+      color: #2c3e50;
+      margin-bottom: 15px;
+      font-size: 28px;
+      font-weight: 600;
+    }
+    
+    /* 表单组样式 */
+    .form-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #555;
+      font-weight: 500;
+    }
+    
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      background-color: #fafafa;
+    }
+    
+    .form-group input:hover,
+    .form-group select:hover {
+      border-color: #c0c0c0;
+      background-color: white;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: #007bff;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+      background-color: white;
+    }
+    
+    /* 登录按钮样式 */
+    .login-button {
+      width: 100%;
+      padding: 14px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    
+    .login-button:hover {
+      background-color: #0056b3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+    }
+    
+    .login-button:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 6px rgba(0, 123, 255, 0.3);
+    }
+    
+    /* 错误提示样式 */
+    .error-message {
+      background-color: #fee;
+      color: #c33;
+      padding: 10px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    
+    /* 加载动画 */
+    .loading-spinner {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+      margin: 0 auto;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* 认证切换链接样式 */
+    .auth-switch {
+      margin-top: 20px;
+      font-size: 14px;
+    }
+    
+    .auth-switch a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    
+    .auth-switch a:hover {
+      text-decoration: underline;
+    }
+    
+    /* 注册容器样式 */
+    .register-container {
+      background: white;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      border: 1px solid #eaeaea;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .register-container:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+    }
+    
+    .register-container h1 {
+      color: #2c3e50;
+      margin-bottom: 15px;
+      font-size: 28px;
+      font-weight: 600;
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 480px) {
+      .login-container,
+      .register-container {
+        padding: 30px 20px;
+        margin: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h1>菜鸟驿站包裹管理系统</h1>
+    <p style="color: #666; margin-bottom: 30px; font-size: 16px;">登录您的账号以继续</p>
+    <div class="error-message" id="login-error"></div>
+    
+    <form id="login-form">
+      <div class="form-group">
+        <label for="username">用户名</label>
+        <input type="text" id="username" name="username" placeholder="请输入用户名" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="password">密码</label>
+        <input type="password" id="password" name="password" placeholder="请输入密码" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="role">角色</label>
+        <select id="role" name="role" required>
+          <option value="admin">管理员</option>
+          <option value="user">普通用户</option>
+        </select>
+      </div>
+      
+      <button type="submit" class="login-button" id="login-submit">
+        <span id="login-text">登录</span>
+        <div class="loading-spinner" id="login-spinner"></div>
+      </button>
+    </form>
+    
+    <div class="auth-switch">
+      <p>还没有账号？ <a href="#" id="switch-to-register">立即注册</a></p>
+    </div>
+  </div>
+  
+  <!-- 注册容器 -->
+  <div class="register-container" style="display: none;">
+    <h1>菜鸟驿站包裹管理系统</h1>
+    <p style="color: #666; margin-bottom: 30px; font-size: 16px;">创建新账号</p>
+    <div class="error-message" id="register-error"></div>
+    
+    <form id="register-form">
+      <div class="form-group">
+        <label for="reg-username">用户名</label>
+        <input type="text" id="reg-username" name="username" placeholder="请设置用户名" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="reg-password">密码</label>
+        <input type="password" id="reg-password" name="password" placeholder="请设置密码" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="reg-confirm-password">确认密码</label>
+        <input type="password" id="reg-confirm-password" name="confirm-password" placeholder="请确认密码" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="reg-role">角色</label>
+        <select id="reg-role" name="role" required>
+          <option value="admin">管理员</option>
+          <option value="user">普通用户</option>
+        </select>
+      </div>
+      
+      <button type="submit" class="login-button" id="register-submit">
+        <span id="register-text">注册</span>
+        <div class="loading-spinner" id="register-spinner"></div>
+      </button>
+    </form>
+    
+    <div class="auth-switch">
+      <p>已有账号？ <a href="#" id="switch-to-login">返回登录</a></p>
+    </div>
+  </div>
+
+  <script>
+    // 全局配置
+    const API_BASE_URL = 'http://localhost:3005/api';
+    window.API_BASE_URL = API_BASE_URL;
+    
+    // 初始化认证功能
+    document.addEventListener('DOMContentLoaded', () => {
+      // 获取DOM元素
+      const loginContainer = document.querySelector('.login-container');
+      const registerContainer = document.querySelector('.register-container');
+      const switchToRegister = document.getElementById('switch-to-register');
+      const switchToLogin = document.getElementById('switch-to-login');
+      
+      // 登录表单元素
+      const loginForm = document.getElementById('login-form');
+      const loginError = document.getElementById('login-error');
+      const loginSubmit = document.getElementById('login-submit');
+      const loginText = document.getElementById('login-text');
+      const loginSpinner = document.getElementById('login-spinner');
+      
+      // 注册表单元素
+      const registerForm = document.getElementById('register-form');
+      const registerError = document.getElementById('register-error');
+      const registerSubmit = document.getElementById('register-submit');
+      const registerText = document.getElementById('register-text');
+      const registerSpinner = document.getElementById('register-spinner');
+      
+      // 切换到注册表单
+      switchToRegister.addEventListener('click', (e) => {
+        e.preventDefault();
+        loginContainer.style.display = 'none';
+        registerContainer.style.display = 'block';
+      });
+      
+      // 切换到登录表单
+      switchToLogin.addEventListener('click', (e) => {
+        e.preventDefault();
+        registerContainer.style.display = 'none';
+        loginContainer.style.display = 'block';
+      });
+      
+      // 登录表单处理
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // 显示加载状态
+        loginText.style.display = 'none';
+        loginSpinner.style.display = 'block';
+        loginSubmit.disabled = true;
+        loginError.style.display = 'none';
+        
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const role = document.getElementById('role').value;
+        
+        try {
+          const response = await fetch(`${API_BASE_URL}/auth/login`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ username, password, role })
+          });
+          
+          const data = await response.json();
+          
+          if (response.ok && data.success) {
+            // 保存登录信息到localStorage
+            localStorage.setItem('userToken', data.token);
+            localStorage.setItem('userInfo', JSON.stringify(data.user));
+            localStorage.setItem('isLoggedIn', 'true');
+            
+            // 登录成功后跳转到管理系统页面
+            window.location.href = 'dashboard.html';
+          } else {
+            loginError.textContent = data.message || '登录失败，请检查用户名和密码';
+            loginError.style.display = 'block';
+          }
+        } catch (error) {
+          console.error('登录请求失败:', error);
+          loginError.textContent = '登录失败，请稍后重试';
+          loginError.style.display = 'block';
+        } finally {
+          // 恢复按钮状态
+          loginText.style.display = 'block';
+          loginSpinner.style.display = 'none';
+          loginSubmit.disabled = false;
+        }
+      });
+      
+      // 注册表单处理
+      registerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // 显示加载状态
+        registerText.style.display = 'none';
+        registerSpinner.style.display = 'block';
+        registerSubmit.disabled = true;
+        registerError.style.display = 'none';
+        
+        const username = document.getElementById('reg-username').value;
+        const password = document.getElementById('reg-password').value;
+        const confirmPassword = document.getElementById('reg-confirm-password').value;
+        const role = document.getElementById('reg-role').value;
+        
+        // 密码验证
+        if (password !== confirmPassword) {
+          registerError.textContent = '两次输入的密码不一致';
+          registerError.style.display = 'block';
+          
+          // 恢复按钮状态
+          registerText.style.display = 'block';
+          registerSpinner.style.display = 'none';
+          registerSubmit.disabled = false;
+          return;
+        }
+        
+        try {
+          const response = await fetch(`${API_BASE_URL}/auth/register`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ username, password, role })
+          });
+          
+          const data = await response.json();
+          
+          if (response.ok && data.success) {
+            // 注册成功，显示成功消息并切换到登录表单
+            registerError.textContent = '注册成功，请登录';
+            registerError.style.backgroundColor = '#efe';
+            registerError.style.color = '#3c3';
+            registerError.style.display = 'block';
+            
+            // 清空注册表单
+            registerForm.reset();
+            
+            // 3秒后切换到登录表单
+            setTimeout(() => {
+              registerContainer.style.display = 'none';
+              loginContainer.style.display = 'block';
+              registerError.style.backgroundColor = '#fee';
+              registerError.style.color = '#c33';
+            }, 3000);
+          } else {
+            registerError.textContent = data.message || '注册失败，请稍后重试';
+            registerError.style.display = 'block';
+          }
+        } catch (error) {
+          console.error('注册请求失败:', error);
+          registerError.textContent = '注册失败，请稍后重试';
+          registerError.style.display = 'block';
+        } finally {
+          // 恢复按钮状态
+          registerText.style.display = 'block';
+          registerSpinner.style.display = 'none';
+          registerSubmit.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
